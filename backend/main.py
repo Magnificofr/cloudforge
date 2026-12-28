@@ -1,3 +1,10 @@
+from backend.lifecycle import (
+    get_vm,
+    start_vm,
+    stop_vm,
+    reboot_vm,
+    delete_vm
+)
 from fastapi import FastAPI
 
 from backend.infrastructure import nodes, get_cluster_resources
@@ -55,3 +62,28 @@ def create_vm(request: VMCreate):
 def list_vms():
     with allocation_lock:
         return list(virtual_machines.values())
+        # VM Lifecycle Management
+
+@app.get("/vms/{vm_id}", tags=["VM Lifecycle"])
+def retrieve_vm(vm_id: int):
+    return get_vm(vm_id)
+
+
+@app.post("/vms/{vm_id}/start", tags=["VM Lifecycle"])
+def power_on_vm(vm_id: int):
+    return start_vm(vm_id)
+
+
+@app.post("/vms/{vm_id}/stop", tags=["VM Lifecycle"])
+def power_off_vm(vm_id: int):
+    return stop_vm(vm_id)
+
+
+@app.post("/vms/{vm_id}/reboot", tags=["VM Lifecycle"])
+def restart_vm(vm_id: int):
+    return reboot_vm(vm_id)
+
+
+@app.delete("/vms/{vm_id}", tags=["VM Lifecycle"])
+def remove_vm(vm_id: int):
+    return delete_vm(vm_id)
